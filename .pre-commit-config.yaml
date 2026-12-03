@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ledger-tests
+        name: Verify public report and exact accounting
+        entry: make test
+        language: system
+        pass_filenames: false

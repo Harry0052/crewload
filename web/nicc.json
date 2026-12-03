@@ -1,0 +1,20 @@
+[
+  {
+    "year": 2024,
+    "requests": 3350,
+    "filled": 1839,
+    "canceled": 636,
+    "unavailable": 875,
+    "source": "https://www.nifc.gov/sites/default/files/NICC/2-Predictive%20Services/Intelligence/Annual%20Reports/2024/annual_report_2024.pdf#page=27",
+    "sha256": "3d046201bbcfdec56b1b919216b5ddfbb8125a426b223989c22ac7c104238c0f"
+  },
+  {
+    "year": 2025,
+    "requests": 2126,
+    "filled": 1530,
+    "canceled": 264,
+    "unavailable": 332,
+    "source": "https://www.nifc.gov/sites/default/files/NICC/2-Predictive%20Services/Intelligence/Annual%20Reports/2025/annual_report_2025_4.pdf#page=28",
+    "sha256": "2bdf509ca59509daab004cdb710be4f79fbe7f5e19264d4d390c69bbd89de266"
+  }
+]

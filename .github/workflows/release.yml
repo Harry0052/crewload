@@ -1,0 +1,24 @@
+name: Package tagged source
+on:
+  push:
+    tags:
+      - 'v0.*.*'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: make test && git archive --format=zip -o CrewLoad-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrewLoad source
+          path: CrewLoad-source.zip
