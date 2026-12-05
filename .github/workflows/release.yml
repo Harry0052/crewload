@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - run: make test && git archive --format=zip -o CrewLoad-source.zip HEAD
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: CrewLoad source
           path: CrewLoad-source.zip
