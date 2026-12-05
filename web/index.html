@@ -3,47 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare duty, off-duty, and unknown time across privacy-safe firefighter workforce research scenarios.">
+<meta name="description" content="CrewLoad accounts for published London Fire Brigade pumping-appliance mobilisations. Unrecorded time stays unknown.">
+<meta name="theme-color" content="#1e2e27">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
-<title>CrewLoad · Workload Ledger</title>
+<title>CrewLoad · Public mobilisation ledger</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-<a class="skip" href="#comparison">Skip to comparison</a>
-<header><div class="container top"><strong>CrewLoad<span>.</span></strong><a href="#sources">Data and scope</a></div></header>
-<main class="container">
+<a class="skip" href="#ledger">Skip to the appliance ledger</a>
+<header>
+  <div class="container top">
+    <a class="mark" href="#top">CrewLoad</a>
+    <nav>
+      <a href="#ledger">Appliances</a>
+      <a href="#nicc">NICC</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </div>
+</header>
+<main id="top" class="container">
 <section class="hero">
-<p class="overline">WORKFORCE RESEARCH / TABLETOP ONLY</p>
-<h1>Where does the<br>workload move?</h1>
-<p>Compare two anonymous assignment ledgers without turning missing time into rest. Exact schedule accounting, not a staffing recommendation.</p>
+  <p class="kicker">Public ledger · London Fire Brigade appliances</p>
+  <div class="hero-grid">
+    <div>
+      <h1>
+        <span class="count" id="finding-count">…</span>
+        <span class="label">unique mobilisations with no return time</span>
+      </h1>
+      <p class="lede" id="finding-copy">Loading the published mobilisation ledger…</p>
+      <p class="dedupe" id="finding-dedupe"></p>
+      <p class="source-line" id="finding-source">Source: <a href="https://data.london.gov.uk/dataset/london-fire-brigade-mobilisation-records-24r65">London Fire Brigade Mobilisation Records</a>, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/">Open Government Licence v2.0</a>.</p>
+    </div>
+    <div class="hero-side">
+      <p class="side-kicker">Share of complete attendance</p>
+      <div class="mix" id="mix" role="img" aria-label="Turnout and travel share of published attendance">
+        <div id="mix-turnout"></div>
+        <div id="mix-travel"></div>
+      </div>
+      <p class="mix-legend" id="mix-legend"></p>
+    </div>
+  </div>
+  <dl class="metrics" id="metrics" aria-live="polite"></dl>
 </section>
-<section class="panel reference" aria-labelledby="observed">
-<div><p class="overline">OBSERVED · NATIONAL AGGREGATES</p><h2 id="observed">Crew orders, by year</h2>
-<p>Historical requests reported by NICC. These data do not contain individual duty, travel or rest time and are not used to infer them.</p></div>
-<div class="source-controls"><label for="year">Report year</label><select id="year"><option>2025</option><option>2024</option></select><a id="report-link" href="#sources">Official annual report</a></div>
-<dl id="counts" class="metrics" aria-live="polite"></dl>
+
+<section id="ledger" class="panel" aria-labelledby="ledger-title">
+  <h2 id="ledger-title">Attendance by appliance</h2>
+  <p>Each row is a pumping appliance. Attendance, travel and turnout are the published second counts on rows where all three fields are present. A blank return time stays blank.</p>
+  <div class="controls">
+    <div>
+      <label for="station">Home station</label>
+      <select id="station"><option value="">All home stations</option></select>
+    </div>
+    <div>
+      <label for="appliance">Appliance code</label>
+      <input id="appliance" type="search" inputmode="text" autocomplete="off" spellcheck="false" placeholder="A231">
+    </div>
+  </div>
+  <p class="summary" id="appliance-summary" role="status">Loading appliances…</p>
+  <div class="scroll" role="region" aria-label="Appliance attendance table" tabindex="0">
+    <table>
+      <caption>Published attendance seconds by pumping appliance</caption>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="code">Appliance</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="homeStation">Home station</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="mobilisations">Mobilised</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="homeRows">From home</button></th>
+          <th scope="col" aria-sort="descending"><button type="button" data-sort="attendanceCompleteSeconds">Attendance (s)</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="travelSeconds">Travel (s)</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="turnoutSeconds">Turnout (s)</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="share">Travel share</button></th>
+        </tr>
+      </thead>
+      <tbody id="schedule"></tbody>
+    </table>
+  </div>
+  <div class="bottom">
+    <button id="export" type="button">Download this view as CSV</button>
+    <p>Home station is the station on rows marked Home Station. A row marked Other Station was mobilised from another station. Scene time on the minute clock is kept out of these columns.</p>
+  </div>
+  <p class="note" id="disagreements"></p>
 </section>
-<section id="comparison" class="panel" aria-labelledby="comparison-title">
-<p class="overline">ILLUSTRATIVE SCHEDULE · NOT OBSERVED CREWS</p>
-<h2 id="comparison-title">Compare one reassignment</h2>
-<p>Plan A assigns the final shift to Crew A. Choose who takes it in Plan B. No staffing, safety, health, or fitness decision is assessed.</p>
-<div class="controls">
-<div><label for="assignee">Final shift in Plan B</label><select id="assignee"><option>Crew D</option><option>Crew A</option><option>Unassigned</option></select></div>
-<div><label for="filter">Show crews at or over (hours, optional)</label><input id="filter" type="number" min="0" max="96" step="1" inputmode="numeric"></div>
-</div>
-<div id="headline" class="result" role="status">Loading comparison…</div>
-<div class="scroll" role="region" aria-label="Schedule comparison table" tabindex="0">
-<table><caption>Known and unknown hours, by crew</caption><thead><tr><th scope="col">Crew</th><th scope="col">Duty A</th><th scope="col">Duty B</th><th scope="col">Travel B</th><th scope="col">Off-duty B</th><th scope="col">Unknown B</th><th scope="col">Longest duty B</th></tr></thead><tbody id="schedule"></tbody></table>
-</div>
-<div class="bottom"><button id="export" type="button">Download comparison CSV</button><p>Travel counts toward duty when recorded. No travel records are included in these templates; a zero is not proof of no travel. Off-duty time is not measured sleep.</p></div>
+
+<section id="nicc" class="panel reference" aria-labelledby="observed">
+  <div>
+    <p class="kicker">Separate series · United States</p>
+    <h2 id="observed">NICC crew requests</h2>
+    <p>These are annual counts of crew requests handled by the National Interagency Coordination Center. They are requests, not London mobilisation minutes, and they are not used in the appliance ledger.</p>
+  </div>
+  <div class="source-controls">
+    <label for="year">Report year</label>
+    <select id="year"></select>
+    <a id="report-link" href="https://www.nifc.gov/fire-information/statistics">Official annual report</a>
+  </div>
+  <dl id="counts" class="metrics nicc-metrics" aria-live="polite"></dl>
 </section>
+
 <section id="sources" class="panel" aria-labelledby="source-title">
-<h2 id="source-title">Sources and limitations</h2>
-<p><a href="https://www.bls.gov/ooh/protective-service/firefighters.htm">BLS Firefighters occupational profile</a>: publishes example 24-hour shifts with 48 or 72 hours off-duty. CrewLoad uses those periods only as illustrative schedule inputs, not as a description of wildland operations or a safety rule.</p>
-<p><a href="https://www.nifc.gov/fire-information/statistics">NIFC annual statistics</a>: national orders only. No individual records, live assignments, exposure estimates, or predictions. Missing intervals remain unknown.</p>
+  <h2 id="source-title">Sources and method</h2>
+  <div id="provenance">
+    <p>Figures load from the committed extract. Contains public sector information licensed under the Open Government Licence v2.0.</p>
+  </div>
 </section>
 </main>
-<footer class="container">CrewLoad · Retrospective and classroom research only</footer>
+<footer class="container">
+  <p>CrewLoad · Java 21 · A public mobilisation ledger. Unrecorded time stays unknown. <a href="https://github.com/Harry0052/crewload">Source</a> · <a href="./ledger.json">ledger.json</a></p>
+</footer>
+<noscript><p class="container">This page needs JavaScript to read the local ledger file.</p></noscript>
 </body>
 </html>

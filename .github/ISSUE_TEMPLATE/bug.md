@@ -1,5 +1,6 @@
 ---
 name: Ledger or demo bug
-about: Report a reproducible software behavior without personal data.
+about: Report a reproducible difference between the page, the extract, and the docs.
 ---
-Include the public demo preset, observable result and expected result. Do not submit crew logs, contact details, medical information, or incident assignments.
+
+Include the page control you used, the figure you saw, and the figure you expected. Link the public source row when you can. Do not attach personal records, contact details, or unpublished crew logs.

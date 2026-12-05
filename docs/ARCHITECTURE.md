@@ -2,22 +2,30 @@
 
 ```mermaid
 flowchart LR
-    B[BLS published durations] --> J[Java authored interval ledger]
-    J --> V[Validate and clip]
-    V --> E[Minute totals and coverage]
-    E --> P[Static plans JSON]
-    E --> S[Indexed SQLite cross-check]
-    N[NICC annual figures] --> F[PDF extraction and checksums]
-    F --> O[Observed figures JSON]
-    P --> H[Accessible comparison and CSV]
-    O --> G[Separate observed counts panel]
+  A[LFB mobilisation CSV] --> B[Dedupe and slim extract]
+  B --> C[Java second ledger]
+  B --> D[SQLite sums]
+  C --> E[ledger.json]
+  D --> C
+  F[NICC annual PDFs] --> G[nicc.json]
+  E --> H[Static page]
+  G --> H
+  I[Labelled test fixture] --> J[Java interval tests]
 ```
+
+The page is static. `web/ledger.json` is the observed appliance ledger. `web/nicc.json` is the separate U.S. request series. Relative URLs keep both working at the site root and at `/crewload/`.
+
+Java is the ledger. It reads the gzipped extract, rejects a duplicate mobilisation id, a non-minute clock, or a properties file that disagrees with the bytes, and writes the JSON. SQLite repeats the sums, the maximum attendance, the day span, and the pump-order identity. The interval engine still evaluates the labelled fixture: half-open minute spans, travel counted inside duty, gaps left unknown, overlaps rejected. `data/duty-islands.sql` uses a clipped CTE and a running sum for that fixture only. `EXPLAIN QUERY PLAN` checks that the composite index seeks a scenario and crew. The fixture is too small to claim a speedup, and its rows are not observations.
 
 ```mermaid
 erDiagram
-    SCENARIO ||--o{ INTERVAL : contains
-    CREW ||--o{ INTERVAL : has
-    ASSIGNMENT o|--o{ INTERVAL : relates
+  MOBILISATION {
+    text id
+    text appliance
+    text station
+    int attendance_s
+    int travel_s
+    int turnout_s
+  }
+  APPLIANCE ||--o{ MOBILISATION : records
 ```
-
-Records are keyed by scenario and immutable record ID. Crew and assignment identifiers are separate tables. Intervals are positive half-open minute ranges; travel is a subset of duty, and gaps cannot become off-duty. Java validates same-crew overlaps before export; the SQL migration checks classes, keys and positive bounds. `duty-islands.sql` uses a clipped CTE, `lag` and a running sum to identify continuous islands. `EXPLAIN QUERY PLAN` verifies the index directly searches a chosen scenario and crew with start-minute bounds, rather than scanning every interval. The fixture is too small to claim a latency speedup.

@@ -1,3 +1,4 @@
-- [ ] make test passed.
-- [ ] Scope and sources are documented.
-- [ ] No individual records or operational recommendations were added.
+- [ ] `make test` passed.
+- [ ] Observed figures come from the pinned extract, and the docs quote the same counts.
+- [ ] Any author-defined schedule is labelled as a fixture and is not added to the page.
+- [ ] No personal records were added.
